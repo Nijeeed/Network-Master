@@ -54,7 +54,11 @@ def arp_scan(net: Network, timeout: float = 2.0) -> list[Host]:
         seen[mac] = Host(ip=ip, mac=mac, vendor=vendor(mac))
     return sorted(seen.values(), key=lambda host: host.ip)
 
-
+def resolve_mac(ip: ipaddress.IPv4Address, iface: str, timeout: float = 2.0) -> str | None:
+    answered, _ = srp(arp_request(str(ip)), iface=iface, timeout=timeout, verbose=False)
+    for _, reply in answered:
+        return reply[ARP].hwsrc
+    return None
 if __name__ == "__main__":
     require_root()
     net = discover()
