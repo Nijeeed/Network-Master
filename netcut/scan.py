@@ -29,11 +29,13 @@ def require_root() -> None:
 
 
 def vendor(mac: str) -> str:
+    if int(mac.split(":")[0], 16) & 0x02:
+        return "randomized"
     try:
-        return conf.manufdb._get_manuf(mac) or "unknown"
+        name = conf.manufdb._get_manuf(mac)
     except Exception:
         return "unknown"
-
+    return "unknown" if name.upper() == mac.upper() else name
 
 def arp_request(target: str) -> Ether:
     return Ether(dst="ff:ff:ff:ff:ff:ff") / ARP(pdst=target)
